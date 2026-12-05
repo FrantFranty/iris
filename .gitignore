@@ -1,0 +1,34 @@
+# Итоговые сборки
+*.exe
+/iris
+/iris.exe
+/iris.app
+
+# Runtime: кэш выдачи, страниц и ИИ-сводок
+/cache/
+server.log
+*.log
+
+# Chromium-профиль движков Yandex/Google (там cookies и история —
+# это локальные данные пользователя, им не место в репозитории)
+/browser/
+/internal/search/browser/profile/
+
+# Секреты
+.env
+
+# OS / редакторы
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Мусор от отладки парсеров (HTML-дампы выдачи)
+brave.html
+ddg.html
+ddglite.html
+m3.html
+mojeek.html
+mojeek2.html
+sp.html
+resp.json

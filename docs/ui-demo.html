@@ -1,0 +1,1197 @@
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iris — результаты поиска</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='38' fill='black'/%3E%3Ccircle cx='50' cy='50' r='14' fill='white'/%3E%3C/svg%3E">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      fontFamily: {
+        sans: ['Inter','system-ui','sans-serif'],
+        serif: ['Newsreader','STIX Two Text','Georgia','serif'],
+        mono: ['JetBrains Mono','ui-monospace','monospace'],
+        tex: ['STIX Two Text','Times New Roman','serif']
+      },
+      colors: {
+        ink:'#0A0A0A', paper:'#FFFFFF', ai:'#FAFAF8', line:'#EAEAE8', muted:'#6E6E6E'
+      },
+      boxShadow: {
+        ai: '0 1px 2px rgba(0,0,0,0.04), 0 12px 32px -16px rgba(0,0,0,0.14)',
+        search: '0 1px 2px rgba(0,0,0,0.06), 0 8px 24px -12px rgba(0,0,0,0.12)'
+      }
+    }
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+*{ -webkit-tap-highlight-color: transparent; }
+html{ scroll-behavior:smooth; }
+body{ font-feature-settings:"cv11","ss01"; text-rendering:optimizeLegibility; }
+::selection{ background:#0A0A0A; color:#fff; }
+::-webkit-scrollbar{ width:10px; height:10px; }
+::-webkit-scrollbar-track{ background:transparent; }
+::-webkit-scrollbar-thumb{ background:#D4D4D4; border-radius:99px; border:2px solid #fff; }
+.dark ::-webkit-scrollbar-thumb{ background:#333; border-color:#0A0A0A; }
+
+/* ---- AI PROSE (minimal) ---- */
+#aiContent{ font-size:15.5px; line-height:1.75; color:#1A1A1A; word-wrap:break-word; }
+.dark #aiContent{ color:#E7E7E7; }
+#aiContent p{ margin:10px 0; }
+#aiContent strong{ font-weight:600; color:#0A0A0A; }
+.dark #aiContent strong{ color:#fff; }
+#aiContent h3{ font-family:Newsreader,serif; font-size:19px; font-weight:500; margin:18px 0 8px; letter-spacing:-0.01em; }
+#aiContent ol, #aiContent ul{ margin:10px 0 10px 4px; padding-left:20px; }
+#aiContent ol{ list-style:decimal; }
+#aiContent ul{ list-style:disc; }
+#aiContent li{ margin:6px 0; padding-left:4px; }
+#aiContent li::marker{ color:#A3A3A3; font-weight:500; }
+#aiContent blockquote{ border-left:2px solid #0A0A0A; padding:2px 0 2px 14px; margin:16px 0; color:#525252; font-size:14.5px; }
+.dark #aiContent blockquote{ border-color:#fff; color:#A3A3A3; }
+#aiContent code{ font-family:'JetBrains Mono',monospace; font-size:13px; background:#EFEFED; padding:2px 6px; border-radius:6px; }
+.dark #aiContent code{ background:#222; }
+#aiContent a{ text-decoration:underline; text-underline-offset:3px; }
+
+/* ---- LATEX from B — only AI field ---- */
+.katex{ font-family:'STIX Two Text','KaTeX_Math',Times,serif !important; font-size:1.08em; }
+.katex-display{ position:relative; background:#FFFFFF; border:1px solid #E8E8E4; border-radius:14px; padding:20px 16px 18px !important; margin:16px 0 !important; overflow-x:auto; overflow-y:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.03); }
+.dark .katex-display{ background:#111110; border-color:#262626; }
+.katex-display::before{ content:'TeX'; position:absolute; top:8px; right:12px; font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:0.12em; text-transform:uppercase; color:#B8B8B4; font-weight:500; }
+.katex-display .katex{ white-space:normal; display:inline-block; min-width:60%; }
+.eq-wrap{ position:relative; }
+.eq-copy{ position:absolute; left:10px; top:8px; opacity:0; transition:.2s; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#8A8A8A; background:#F5F5F3; border:1px solid #E5E5E3; border-radius:8px; padding:3px 8px; cursor:pointer; }
+.dark .eq-copy{ background:#1A1A1A; border-color:#333; }
+.eq-wrap:hover .eq-copy{ opacity:1; }
+.eq-copy:hover{ color:#000; border-color:#000; }
+.eq-num{ position:absolute; right:12px; bottom:8px; font-family:'JetBrains Mono',monospace; font-size:10px; color:#C2C2BE; }
+
+/* streaming cursor */
+.stream-cursor{ display:inline-block; width:8px; height:18px; background:#0A0A0A; border-radius:2px; margin-left:4px; vertical-align:-3px; animation:blink 0.9s steps(1) infinite; }
+.dark .stream-cursor{ background:#fff; }
+@keyframes blink{ 50%{opacity:0;} }
+
+@keyframes fadeUp{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+.fade-up{ animation:fadeUp .5s cubic-bezier(.22,1,.36,1) both; }
+
+@keyframes shimmer{ 0%{background-position:-400px 0;} 100%{background-position:400px 0;} }
+.skeleton{ background:linear-gradient(90deg,#F0F0EE 25%,#E4E4E1 50%,#F0F0EE 75%); background-size:800px 100%; animation:shimmer 1.3s infinite linear; border-radius:8px; }
+.dark .skeleton{ background:linear-gradient(90deg,#1A1A1A 25%,#262626 50%,#1A1A1A 75%); background-size:800px 100%; }
+
+/* thinking dots */
+.tdot{ width:6px; height:6px; border-radius:99px; background:#0A0A0A; display:inline-block; animation:tb 1.2s infinite; }
+.dark .tdot{ background:#fff; }
+.tdot:nth-child(2){ animation-delay:.15s; }
+.tdot:nth-child(3){ animation-delay:.3s; }
+@keyframes tb{ 0%,60%,100%{transform:translateY(0); opacity:.3;} 30%{transform:translateY(-4px); opacity:1;} }
+
+/* switch */
+.switch{ width:38px; height:22px; background:#E5E5E3; border-radius:99px; position:relative; cursor:pointer; transition:.25s; flex-shrink:0; }
+.switch::after{ content:''; position:absolute; top:3px; left:3px; width:16px; height:16px; background:#fff; border-radius:99px; box-shadow:0 1px 3px rgba(0,0,0,.2); transition:.25s cubic-bezier(.22,1,.36,1); }
+.switch.on{ background:#0A0A0A; }
+.switch.on::after{ left:19px; }
+.dark .switch.on{ background:#fff; }
+.dark .switch.on::after{ background:#000; }
+
+.tab-btn{ position:relative; white-space:nowrap; }
+.tab-btn.active{ color:#0A0A0A; font-weight:600; }
+.dark .tab-btn.active{ color:#fff; }
+.tab-btn.active::after{ content:''; position:absolute; left:0; right:0; bottom:-13px; height:2px; background:#0A0A0A; border-radius:2px; }
+.dark .tab-btn.active::after{ background:#fff; }
+
+.result-item{ transition:background .2s; border-radius:14px; margin:0 -14px; padding-left:14px; padding-right:14px; }
+.result-item:hover{ background:#FAFAF9; }
+.dark .result-item:hover{ background:#141414; }
+
+.chip-action{ transition:.2s; }
+.chip-action:hover{ background:#0A0A0A; color:#fff; border-color:#0A0A0A; }
+.dark .chip-action:hover{ background:#fff; color:#000; border-color:#fff; }
+
+#suggestBox{ box-shadow:0 20px 50px -12px rgba(0,0,0,.18); }
+.sugg-item{ transition:.15s; }
+.sugg-item:hover,.sugg-item.sel{ background:#F5F5F4; }
+.dark .sugg-item:hover,.dark .sugg-item.sel{ background:#1A1A1A; }
+
+/* ---- site favicons ---- */
+.favbox{ position:relative; width:24px; height:24px; border-radius:7px; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.favbox.sm{ width:18px; height:18px; border-radius:5px; }
+.favbox img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; padding:2.5px; background:#FFFFFF; z-index:1; }
+.favbox.sm img{ padding:2px; }
+.dark .favbox img{ background:#191919; }
+.favletter{ color:#fff; font-size:10px; font-weight:700; line-height:1; }
+.favbox.sm .favletter{ font-size:8px; }
+
+/* ---- engine badge ---- */
+.engine-badge{ display:inline-flex; align-items:center; gap:4px; height:20px; padding:0 7px 0 5px; border:1px solid #EAEAE8; background:#FFFFFF; border-radius:99px; font-size:9.5px; font-weight:600; letter-spacing:.03em; color:#8F8F8B; white-space:nowrap; flex-shrink:0; transition:.2s; cursor:default; }
+.result-item:hover .engine-badge{ color:#3F3F3C; border-color:#D8D8D5; }
+.group:hover .engine-badge{ color:#3F3F3C; border-color:#D8D8D5; }
+.dark .engine-badge{ background:#141414; border-color:#262626; color:#83837F; }
+.dark .result-item:hover .engine-badge, .dark .group:hover .engine-badge{ color:#CFCFCA; border-color:#3B3B3B; }
+.eico{ width:12px; height:12px; border-radius:3.5px; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-size:8px; font-weight:800; line-height:1; font-family:'Inter',system-ui,sans-serif; flex-shrink:0; }
+@media (max-width:420px){ .engine-badge{ padding:0 5px; } .engine-badge .eb-name{ display:none; } }
+
+/* ---- AI sidebar: sticky panel on the right ---- */
+@media (min-width:1024px){ 
+  #aiSection{ position:sticky; top:100px; max-height:calc(100vh - 124px); overflow-y:auto; scrollbar-width:thin; padding-right:2px; } 
+  #aiSection::-webkit-scrollbar{ width:5px; } 
+  #aiSection::-webkit-scrollbar-thumb{ background:#D8D8D6; border:none; border-radius:99px; } 
+  .dark #aiSection::-webkit-scrollbar-thumb{ background:#333; }
+}
+
+/* DARK overrides */
+.dark{ background:#0A0A0A; color-scheme:dark; }
+.dark body{ background:#0A0A0A; }
+.dark .bg-white{ background-color:#0A0A0A !important; }
+.dark .bg-\[\#FAFAF8\], .dark .bg-\[\#FAFAF9\]{ background-color:#111111 !important; }
+.dark .border-neutral-200, .dark .border-neutral-100{ border-color:#222 !important; }
+.dark .text-neutral-900, .dark .text-neutral-800{ color:#F5F5F5 !important; }
+.dark .text-neutral-600, .dark .text-neutral-500{ color:#A3A3A3 !important; }
+.dark .bg-neutral-100{ background-color:#1C1C1C !important; }
+
+.voice-ring{ animation:vring 1.4s ease-in-out infinite; }
+@keyframes vring{ 0%,100%{transform:scale(1); opacity:.5;} 50%{transform:scale(1.15); opacity:1;} }
+.spin{ animation:spin 1s linear infinite; }
+@keyframes spin{ to{transform:rotate(360deg);} }
+.toast-in{ animation:fadeUp .3s cubic-bezier(.22,1,.36,1) both; }
+pre.latex-src{ font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.7; background:#0A0A0A; color:#E7E7E7; border-radius:12px; padding:16px; overflow-x:auto; white-space:pre-wrap; }
+</style>
+</head>
+<body class="bg-white text-neutral-900 antialiased min-h-screen">
+
+<!-- ══════════ HEADER ══════════ -->
+<header class="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-neutral-200">
+  <div class="max-w-[1240px] mx-auto px-4 md:px-6">
+    <div class="flex items-center gap-3 md:gap-5 py-3.5">
+      <!-- Logo -->
+      <a href="#" onclick="resetHome(event)" class="flex items-center gap-2 shrink-0 group">
+        <span class="w-[26px] h-[26px] rounded-full bg-neutral-900 flex items-center justify-center group-hover:scale-110 transition-transform">
+          <span class="w-[9px] h-[9px] rounded-full bg-white"></span>
+        </span>
+        <span class="text-[21px] font-semibold tracking-[-0.03em] leading-none">Iris<sup class="text-[10px] font-medium text-neutral-400 ml-0.5">β</sup></span>
+      </a>
+      
+      <!-- Search box -->
+      <div class="flex-1 max-w-[690px] relative">
+        <div id="searchWrap" class="flex items-center gap-1.5 rounded-full border border-neutral-300 bg-white pl-4 pr-1.5 py-1.5 transition-all focus-within:border-neutral-900 focus-within:shadow-search hover:border-neutral-400 hover:shadow-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-neutral-400 shrink-0"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchInput" type="text" autocomplete="off" spellcheck="false" class="flex-1 bg-transparent outline-none text-[15px] placeholder:text-neutral-400 min-w-0" placeholder="Спросите что угодно — с формулами, кодом, фактами… ( / )">
+          <button id="clearBtn" class="hidden w-7 h-7 rounded-full hover:bg-neutral-100 items-center justify-center text-neutral-400" title="Очистить">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+          <button id="voiceBtn" class="w-8 h-8 rounded-full hover:bg-neutral-100 hidden sm:flex items-center justify-center text-neutral-500" title="Голосовой поиск">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+          </button>
+          <kbd class="hidden lg:flex items-center gap-1 text-[11px] font-mono text-neutral-400 border border-neutral-200 rounded-md px-1.5 py-0.5 mr-1">⌘K</kbd>
+          <button id="searchBtn" class="h-9 px-4 md:px-5 rounded-full bg-neutral-900 text-white text-[13.5px] font-medium hover:bg-black transition-all flex items-center gap-2 shrink-0 active:scale-95">
+            <span id="searchBtnLabel">Найти</span>
+            <svg id="searchBtnSpin" class="hidden spin" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-3-6.7"/></svg>
+          </button>
+        </div>
+        <!-- Suggestions -->
+        <div id="suggestBox" class="hidden absolute top-[calc(100%+8px)] left-0 right-0 bg-white border border-neutral-200 rounded-2xl overflow-hidden z-50">
+          <div class="px-4 pt-3 pb-1.5 text-[11px] font-semibold tracking-[0.12em] uppercase text-neutral-400">Подсказки</div>
+          <div id="suggestList"></div>
+          <div class="px-4 py-2.5 border-t border-neutral-100 flex items-center justify-between text-[12px] text-neutral-400">
+            <span class="flex items-center gap-3"><span>↑↓ — выбор</span><span>↵ — поиск</span><span>esc — закрыть</span></span>
+            <span class="hidden sm:block">Iris suggest</span>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Right -->
+      <div class="flex items-center gap-1.5 ml-auto shrink-0">
+        <button id="themeBtn" class="w-10 h-10 rounded-full hover:bg-neutral-100 hidden sm:flex items-center justify-center text-neutral-600 transition" title="Тёмная тема">
+          <svg id="icoMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+          <svg id="icoSun" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <button id="settingsBtn" class="w-10 h-10 rounded-full hover:bg-neutral-100 flex items-center justify-center text-neutral-600 transition" title="Настройки">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h.1a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+        </button>
+        <button class="w-9 h-9 rounded-full bg-neutral-900 text-white text-[13px] font-semibold ml-1 hidden sm:flex items-center justify-center hover:scale-105 transition" title="Профиль">А</button>
+      </div>
+    </div>
+    
+    <!-- Tabs -->
+    <nav class="flex items-center gap-5 md:gap-6 text-[13.5px] text-neutral-500 overflow-x-auto pb-3 -mb-px" style="scrollbar-width:none;">
+      <button data-tab="all" class="tab-btn active flex items-center gap-1.5 hover:text-neutral-900 transition shrink-0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg>Все
+      </button>
+      <button data-tab="images" class="tab-btn flex items-center gap-1.5 hover:text-neutral-900 transition shrink-0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>Картинки
+      </button>
+      <button data-tab="videos" class="tab-btn flex items-center gap-1.5 hover:text-neutral-900 transition shrink-0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/></svg>Видео
+      </button>
+      <button data-tab="news" class="tab-btn flex items-center gap-1.5 hover:text-neutral-900 transition shrink-0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v18Z"/><path d="M18 22H6a2 2 0 0 1-2-2v-1a2 2 0 0 1 2-2h12M8 6h8M8 10h8"/></svg>Новости
+      </button>
+      <button data-tab="science" class="tab-btn flex items-center gap-1.5 hover:text-neutral-900 transition shrink-0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4.5 19a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 9V3"/><path d="M7 15h10"/></svg>Наука
+      </button>
+      <div class="ml-auto hidden md:flex items-center gap-4 shrink-0 pl-4">
+        <button id="toolsBtn" class="flex items-center gap-1.5 hover:text-neutral-900 transition">Инструменты <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+        <span class="flex items-center gap-1.5 text-neutral-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Безопасный поиск</span>
+      </div>
+    </nav>
+  </div>
+  <!-- Tools dropdown -->
+  <div id="toolsDrop" class="hidden absolute left-1/2 -translate-x-1/2 top-full mt-1 bg-white border border-neutral-200 rounded-xl shadow-xl px-2 py-2 w-[220px] z-50">
+    <button data-period="all" class="period-btn w-full text-left px-3 py-2 rounded-lg text-[13px] hover:bg-neutral-100 bg-neutral-100 font-medium">За всё время</button>
+    <button data-period="day" class="period-btn w-full text-left px-3 py-2 rounded-lg text-[13px] hover:bg-neutral-100">За 24 часа</button>
+    <button data-period="week" class="period-btn w-full text-left px-3 py-2 rounded-lg text-[13px] hover:bg-neutral-100">За неделю</button>
+    <button data-period="month" class="period-btn w-full text-left px-3 py-2 rounded-lg text-[13px] hover:bg-neutral-100">За месяц</button>
+  </div>
+</header>
+
+<!-- ══════════ MAIN — веб слева · ИИ справа ══════════ -->
+<main class="max-w-[1240px] mx-auto px-4 md:px-6 pb-10">
+  <div id="mainGrid" class="grid lg:grid-cols-[minmax(0,1fr)_380px] xl:grid-cols-[minmax(0,1fr)_440px] gap-0 items-start">
+    
+    <!-- ═══ ЛЕВАЯ КОЛОНКА — веб-результаты ═══ -->
+    <section id="webSection" class="min-w-0 pr-0 lg:pr-8 xl:pr-12">
+      <!-- Stats -->
+      <div id="statsLine" class="flex items-center justify-between pt-4 text-[12.5px] text-neutral-400 gap-3">
+        <span id="statsText">—</span>
+        <span class="flex items-center gap-2 shrink-0">
+          <button id="aiToggleMini" class="flex items-center gap-1.5 hover:text-neutral-700 transition"><span class="w-1.5 h-1.5 rounded-full bg-violet-500"></span><span id="aiToggleMiniT">ИИ · вкл</span></button>
+          <span class="text-neutral-200">|</span>
+          <button id="texToggleMini" class="hover:text-neutral-700 transition font-mono">LaTeX · вкл</button>
+        </span>
+      </div>
+      
+      <div class="flex items-center gap-3 mt-5 mb-1">
+        <span class="h-px flex-1 bg-neutral-200"></span>
+        <span class="text-[11px] font-semibold tracking-[0.16em] uppercase text-neutral-500">Веб-результаты</span>
+        <span class="h-px flex-1 bg-neutral-200"></span>
+      </div>
+      <div id="resultsMeta" class="flex items-center justify-between text-[12.5px] text-neutral-400 py-1">
+        <span id="resultsCount">—</span>
+        <button class="hover:text-neutral-700 transition">Сначала релевантные ▾</button>
+      </div>
+      
+      <div id="resultsList" class="divide-y divide-neutral-100"></div>
+      <div id="imageGrid" class="hidden grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-3"></div>
+      <div id="videoGrid" class="hidden grid sm:grid-cols-2 gap-4 pt-3"></div>
+      <div id="altList" class="hidden divide-y divide-neutral-100"></div>
+      
+      <!-- Related -->
+      <div class="mt-10">
+        <h4 class="font-serif text-[20px] tracking-tight mb-3">Похожие запросы</h4>
+        <div id="relatedGrid" class="grid sm:grid-cols-2 gap-2"></div>
+      </div>
+      
+      <!-- Pagination -->
+      <nav class="mt-10 flex items-center justify-center gap-1.5">
+        <button class="pg-btn w-10 h-10 rounded-full bg-neutral-900 text-white text-[14px] font-semibold">1</button>
+        <button class="pg-btn w-10 h-10 rounded-full hover:bg-neutral-100 text-[14px] text-neutral-600 transition">2</button>
+        <button class="pg-btn w-10 h-10 rounded-full hover:bg-neutral-100 text-[14px] text-neutral-600 transition">3</button>
+        <button class="pg-btn w-10 h-10 rounded-full hover:bg-neutral-100 text-[14px] text-neutral-600 transition">4</button>
+        <span class="text-neutral-300 px-1">…</span>
+        <button class="pg-btn h-10 px-5 rounded-full border border-neutral-300 text-[13.5px] font-medium hover:bg-neutral-900 hover:text-white hover:border-neutral-900 transition flex items-center gap-1.5">Далее <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      </nav>
+      
+      <!-- Quick chips -->
+      <div class="mt-10 flex flex-wrap gap-2 justify-center">
+        <span class="text-[12.5px] text-neutral-400 w-full text-center mb-1">Попробуйте — здесь красиво работает LaTeX:</span>
+        <button data-q="производная x^2 sin x — как решить?" class="demo-q text-[13px] border border-neutral-200 rounded-full px-4 py-2 hover:border-neutral-900 hover:shadow-sm transition bg-white">производная x²·sin x</button>
+        <button data-q="интеграл e^x cos x" class="demo-q text-[13px] border border-neutral-200 rounded-full px-4 py-2 hover:border-neutral-900 hover:shadow-sm transition bg-white">∫ eˣ cos x</button>
+        <button data-q="теорема Пифагора доказательство" class="demo-q text-[13px] border border-neutral-200 rounded-full px-4 py-2 hover:border-neutral-900 hover:shadow-sm transition bg-white">теорема Пифагора</button>
+        <button data-q="уравнение Шрёдингера простыми словами" class="demo-q text-[13px] border border-neutral-200 rounded-full px-4 py-2 hover:border-neutral-900 hover:shadow-sm transition bg-white">уравнение Шрёдингера</button>
+        <button data-q="что такое квантовая запутанность" class="demo-q text-[13px] border border-neutral-200 rounded-full px-4 py-2 hover:border-neutral-900 hover:shadow-sm transition bg-white">квантовая запутанность</button>
+      </div>
+    </section>
+    
+    <!-- ═══ ПРАВАЯ КОЛОНКА — ИИ-ответ (сверху на мобильном) ═══ -->
+    <aside id="aiSection" class="order-first lg:order-none min-w-0 pb-2 lg:border-l lg:border-neutral-200 lg:pl-8 xl:pl-12">
+      <div class="flex items-center gap-3 pt-4 mb-3">
+        <span class="h-px flex-1 bg-neutral-200"></span>
+        <span class="flex items-center gap-2 text-[11px] font-semibold tracking-[0.16em] uppercase text-neutral-500">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.1 6.1L20 10l-5.9 1.9L12 18l-2.1-6.1L4 10l5.9-1.9L12 2Zm7 11 1.1 3.2L23 17l-2.9.8L19 21l-1.1-3.2L15 17l2.9-.8L19 13ZM5 15l.9 2.6L8.5 18l-2.6.4L5 21l-.9-2.6L1.5 18l2.6-.4L5 15Z"/></svg>
+          ИИ-ответ
+        </span>
+        <span class="h-px flex-1 bg-neutral-200"></span>
+      </div>
+      
+      <article id="aiCard" class="rounded-[20px] border border-neutral-200 bg-[#FAFAF8] shadow-ai overflow-hidden transition-all">
+        <!-- AI header -->
+        <div class="flex items-center gap-3 px-5 md:px-6 pt-4 pb-1 flex-wrap">
+          <span class="w-9 h-9 rounded-xl bg-neutral-900 flex items-center justify-center shrink-0">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="white"><path d="M12 2l2.1 6.1L20 10l-5.9 1.9L12 18l-2.1-6.1L4 10l5.9-1.9L12 2Zm7 11 1.1 3.2L23 17l-2.9.8L19 21l-1.1-3.2L15 17l2.9-.8L19 13ZM5 15l.9 2.6L8.5 18l-2.6.4L5 21l-.9-2.6L1.5 18l2.6-.4L5 15Z"/></svg>
+          </span>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <p class="text-[14px] font-semibold leading-tight">Iris AI</p>
+              <span class="font-mono text-[10px] font-medium tracking-wide bg-white border border-neutral-200 rounded-md px-1.5 py-0.5 text-neutral-600">LaTeX</span>
+              <span class="text-[10.5px] text-emerald-600 bg-emerald-50 border border-emerald-100 rounded-md px-1.5 py-0.5 font-medium">проверено</span>
+            </div>
+            <p id="aiMeta" class="text-[12px] text-neutral-400 mt-0.5 truncate">Отвечаю с формулами · 3 источника</p>
+          </div>
+          <div class="ml-auto flex items-center gap-1 shrink-0">
+            <button id="latexSrcBtn" class="h-8 px-2.5 rounded-lg text-[12px] font-mono text-neutral-500 hover:bg-neutral-200/60 hover:text-neutral-900 transition" title="Показать исходник LaTeX">&lt;/&gt;</button>
+            <button id="aiCopyBtn" class="w-8 h-8 rounded-lg hover:bg-neutral-200/60 flex items-center justify-center text-neutral-500 hover:text-neutral-900 transition" title="Скопировать ответ">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            </button>
+            <button id="aiRegenBtn" class="w-8 h-8 rounded-lg hover:bg-neutral-200/60 flex items-center justify-center text-neutral-500 hover:text-neutral-900 transition" title="Перегенерировать">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7M21 3v6h-6"/></svg>
+            </button>
+            <button id="aiCollapseBtn" class="w-8 h-8 rounded-lg hover:bg-neutral-200/60 flex items-center justify-center text-neutral-500 hover:text-neutral-900 transition" title="Свернуть">
+              <svg id="aiChev" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="transition-transform"><path d="m18 15-6-6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        
+        <div id="aiBody" class="px-5 md:px-6 pb-2 transition-all">
+          <!-- Thinking -->
+          <div id="aiThinking" class="py-4">
+            <div class="flex items-center gap-2.5 text-[13.5px] text-neutral-500">
+              <span class="flex gap-1"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span></span>
+              <span id="thinkText">Думаю…</span>
+              <button id="stopBtn" class="hidden ml-2 text-[12px] font-medium border border-neutral-300 rounded-full px-3 py-1 hover:bg-neutral-900 hover:text-white hover:border-neutral-900 transition">■ Остановить</button>
+            </div>
+            <div id="thinkSteps" class="mt-3 space-y-2"></div>
+            <div class="mt-4 space-y-2.5">
+              <div class="skeleton h-3.5 w-11/12"></div>
+              <div class="skeleton h-3.5 w-8/12"></div>
+              <div class="skeleton h-[64px] w-full !rounded-[14px]"></div>
+              <div class="skeleton h-3.5 w-9/12"></div>
+            </div>
+          </div>
+          
+          <!-- Content -->
+          <div id="aiContent" class="hidden pt-1"></div>
+          <div id="aiLatexSrc" class="hidden py-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-semibold tracking-[0.12em] uppercase text-neutral-400">Исходник · Markdown + LaTeX</span>
+              <button id="copyTexBtn" class="text-[12px] font-medium text-neutral-600 hover:text-black underline underline-offset-4">Скопировать .tex</button>
+            </div>
+            <pre id="latexSrcPre" class="latex-src"></pre>
+          </div>
+          
+          <!-- Sources -->
+          <div id="aiSources" class="hidden pt-1 pb-2">
+            <div class="flex items-center gap-2 mt-3 mb-2.5">
+              <span class="text-[11px] font-semibold tracking-[0.12em] uppercase text-neutral-400">Источники</span>
+              <span class="h-px flex-1 bg-neutral-200"></span>
+            </div>
+            <div id="srcList" class="space-y-2"></div>
+          </div>
+          
+          <!-- Footer actions -->
+          <div id="aiFooter" class="hidden flex-col sm:flex-row sm:items-center gap-2 pt-3 pb-4 border-t border-neutral-200/80 mt-2">
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0" style="scrollbar-width:none;">
+              <button data-follow="Объясни проще, без сложных терминов" class="follow-btn chip-action shrink-0 text-[12.5px] font-medium border border-neutral-300 rounded-full px-3.5 py-1.5">Объясни проще</button>
+              <button data-follow="Покажи решение по шагам подробнее" class="follow-btn chip-action shrink-0 text-[12.5px] font-medium border border-neutral-300 rounded-full px-3.5 py-1.5">По шагам</button>
+              <button data-follow="Приведи пример задачи с решением" class="follow-btn chip-action shrink-0 text-[12.5px] font-medium border border-neutral-300 rounded-full px-3.5 py-1.5">Пример задачи</button>
+              <button id="srcToggleBtn" class="chip-action shrink-0 text-[12.5px] font-medium border border-neutral-300 rounded-full px-3.5 py-1.5">Источники · 3</button>
+            </div>
+            <div class="flex items-center gap-1 ml-auto shrink-0">
+              <button id="likeBtn" class="w-8 h-8 rounded-lg hover:bg-neutral-200/60 flex items-center justify-center text-neutral-400 hover:text-emerald-600 transition" title="Хороший ответ">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>
+              </button>
+              <button id="dislikeBtn" class="w-8 h-8 rounded-lg hover:bg-neutral-200/60 flex items-center justify-center text-neutral-400 hover:text-red-500 transition" title="Плохой ответ">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 14V2M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>
+              </button>
+              <button id="shareBtn" class="w-8 h-8 rounded-lg hover:bg-neutral-200/60 flex items-center justify-center text-neutral-400 hover:text-neutral-900 transition" title="Поделиться">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </aside>
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="border-t border-neutral-200 mt-6">
+  <div class="max-w-[1240px] mx-auto px-4 md:px-6 py-5 flex flex-col sm:flex-row items-center gap-3 text-[12.5px] text-neutral-400">
+    <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-neutral-900"></span>Россия · Русский</span>
+    <span class="hidden sm:block text-neutral-200">|</span>
+    <span>База <b class="text-neutral-500">A</b> · Стиль <b class="text-neutral-500">C</b> · LaTeX из <b class="text-neutral-500">B</b> · веб слева — ИИ справа</span>
+    <div class="sm:ml-auto flex items-center gap-5">
+      <a href="#" class="hover:text-neutral-700">О поиске</a>
+      <a href="#" class="hover:text-neutral-700">Конфиденциальность</a>
+      <a href="#" class="hover:text-neutral-700">API</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══ Settings drawer ═══ -->
+<div id="drawerBg" class="hidden fixed inset-0 bg-black/30 backdrop-blur-[2px] z-50"></div>
+<aside id="drawer" class="fixed top-0 right-0 h-full w-[340px] max-w-[92vw] bg-white border-l border-neutral-200 z-50 translate-x-full transition-transform duration-300 flex flex-col" style="transition-timing-function:cubic-bezier(.22,1,.36,1);">
+  <div class="flex items-center justify-between px-5 py-4 border-b border-neutral-100">
+    <h3 class="font-semibold text-[15px]">Настройки поиска</h3>
+    <button id="drawerClose" class="w-8 h-8 rounded-full hover:bg-neutral-100 flex items-center justify-center text-neutral-500">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="p-5 space-y-5 overflow-y-auto flex-1">
+    <div class="rounded-2xl border border-neutral-200 bg-[#FAFAF8] p-4">
+      <p class="text-[11px] font-semibold tracking-[0.12em] uppercase text-neutral-400 mb-2">Концепция дизайна</p>
+      <div class="space-y-2 text-[13px]">
+        <div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-neutral-900 text-white text-[11px] font-bold flex items-center justify-center">A</span><span><b>База</b> — минималистичная выдача</span></div>
+        <div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-white border border-neutral-300 text-[11px] font-bold flex items-center justify-center">C</span><span><b>Стиль</b> — сдержанные карточки</span></div>
+        <div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-violet-100 text-violet-700 text-[10px] font-mono font-bold flex items-center justify-center">TeX</span><span><b>LaTeX из B</b> — только ИИ-поле</span></div>
+        <div class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-600 text-[10px] font-bold flex items-center justify-center">⇤</span><span><b>Раскладка</b> — веб слева · ИИ справа</span></div>
+      </div>
+    </div>
+    
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <div><p class="text-[14px] font-medium">ИИ-ответ</p><p class="text-[12.5px] text-neutral-400">Панель справа с формулами</p></div>
+        <div id="swAI" class="switch on"></div>
+      </div>
+      <div class="flex items-center justify-between">
+        <div><p class="text-[14px] font-medium">Рендер LaTeX</p><p class="text-[12.5px] text-neutral-400">Красивые формулы в ИИ-поле</p></div>
+        <div id="swTex" class="switch on"></div>
+      </div>
+      <div class="flex items-center justify-between">
+        <div><p class="text-[14px] font-medium">Источники</p><p class="text-[12.5px] text-neutral-400">Показывать под ИИ-ответом</p></div>
+        <div id="swSrc" class="switch on"></div>
+      </div>
+      <div class="flex items-center justify-between">
+        <div><p class="text-[14px] font-medium">Безопасный поиск</p><p class="text-[12.5px] text-neutral-400">Фильтр взрослого контента</p></div>
+        <div id="swSafe" class="switch on"></div>
+      </div>
+      <div class="flex items-center justify-between">
+        <div><p class="text-[14px] font-medium">Тёмная тема</p><p class="text-[12.5px] text-neutral-400">Минималистичная тёмная</p></div>
+        <div id="swDark" class="switch"></div>
+      </div>
+    </div>
+    
+    <div>
+      <p class="text-[13px] font-medium mb-2">Язык формул</p>
+      <div class="grid grid-cols-3 gap-2">
+        <button class="texlang text-[12.5px] border border-neutral-900 rounded-xl py-2 font-medium">LaTeX</button>
+        <button class="texlang text-[12.5px] border border-neutral-200 rounded-xl py-2 text-neutral-500">AsciiMath</button>
+        <button class="texlang text-[12.5px] border border-neutral-200 rounded-xl py-2 text-neutral-500">Текст</button>
+      </div>
+    </div>
+  </div>
+  <div class="p-5 border-t border-neutral-100">
+    <button id="drawerDone" class="w-full h-11 rounded-full bg-neutral-900 text-white text-[14px] font-medium hover:bg-black transition">Готово</button>
+  </div>
+</aside>
+
+<!-- Voice modal -->
+<div id="voiceModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl p-8 w-[320px] text-center fade-up">
+    <div class="relative w-20 h-20 mx-auto mb-4">
+      <div class="absolute inset-0 rounded-full bg-neutral-900/10 voice-ring"></div>
+      <div class="absolute inset-0 rounded-full bg-neutral-900 flex items-center justify-center">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+      </div>
+    </div>
+    <p class="font-medium text-[15px]">Слушаю…</p>
+    <p id="voiceText" class="text-[13px] text-neutral-400 mt-1 h-5">«…»</p>
+    <button id="voiceCancel" class="mt-4 text-[13px] font-medium border border-neutral-300 rounded-full px-5 py-2 hover:bg-neutral-900 hover:text-white transition">Отмена</button>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div id="toasts" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] flex flex-col items-center gap-2 pointer-events-none"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script>
+/* ═══════════ STATE ═══════════ */
+const state = { query:'', tab:'all', ai:true, tex:true, src:true, streaming:false, timer:null, fullMarkdown:'', collapsed:false };
+const mathOpts = {
+  delimiters:[
+    {left:'$$',right:'$$',display:true},
+    {left:'\\[',right:'\\]',display:true},
+    {left:'$',right:'$',display:false},
+    {left:'\\(',right:'\\)',display:false}
+  ],
+  throwOnError:false,
+  trust:true
+};
+marked.setOptions({ breaks:true, gfm:true });
+
+const $ = id => document.getElementById(id);
+const input = $('searchInput'), suggestBox = $('suggestBox'), suggestList = $('suggestList');
+
+/* ═══════════ ENGINES (Brave / Chrome / Bing / Yandex) ═══════════ */
+const ENGINES = {
+  brave: { name:'Brave', ico:'<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 19.2 4.9c.5 5.7-.8 12.7-7.2 16.9C5.6 17.6 4.3 10.6 4.8 4.9L12 2.2Z" fill="#FB542B"/></svg>' },
+  chrome:{ name:'Chrome', ico:'<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12 3.34 7a10 10 0 0 1 17.32 0Z" fill="#EA4335"/><path d="M12 12 3.34 7a10 10 0 0 0 8.66 15Z" fill="#34A853"/><path d="M12 12v10a10 10 0 0 0 8.66-15Z" fill="#FBBC05"/><circle cx="12" cy="12" r="4.9" fill="#fff"/><circle cx="12" cy="12" r="3.6" fill="#4285F4"/></svg>' },
+  bing:  { name:'Bing', ico:'<span class="eico" style="background:#0078D4">b</span>' },
+  yandex:{ name:'Yandex', ico:'<span class="eico" style="background:#FC3F1D">Я</span>' }
+};
+
+function engineFor(d){
+  const list = ['brave','chrome','bing','yandex'];
+  let h = 0;
+  for(const c of d) h = (h*31 + c.charCodeAt(0)) % 997;
+  return list[h % list.length];
+}
+
+function engineBadge(e){
+  const E = ENGINES[e] || ENGINES.brave;
+  return `<span class="engine-badge" title="Найдено через ${E.name}">${E.ico}<span class="eb-name">${E.name}</span></span>`;
+}
+
+/* ═══════════ HELPERS ═══════════ */
+function toast(msg){
+  const t = document.createElement('div');
+  t.className = 'toast-in pointer-events-auto bg-neutral-900 text-white text-[13px] font-medium px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2';
+  t.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>' + msg;
+  $('toasts').appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; t.style.transition='.3s'; setTimeout(()=>t.remove(), 300); }, 2400);
+}
+
+function copyText(txt, msg){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast(msg||'Скопировано')).catch(()=>fallbackCopy(txt,msg));
+  } else fallbackCopy(txt,msg);
+}
+
+function fallbackCopy(txt,msg){
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast(msg||'Скопировано'); }catch(e){ toast('Не удалось скопировать'); }
+  ta.remove();
+}
+
+function favColor(d){
+  let h=0;
+  for(const c of d) h=(h*31+c.charCodeAt(0))%360;
+  return `hsl(${h},45%,42%)`;
+}
+
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function faviconHTML(d, sm){
+  const cls = sm ? 'favbox sm' : 'favbox';
+  return `<span class="${cls}" style="background:${favColor(d)}"><img src="https://www.google.com/s2/favicons?domain=${d}&sz=64" alt="" loading="lazy" onerror="this.remove()"><span class="favletter">${esc(d[0].toUpperCase())}</span></span>`;
+}
+
+/* ═══════════ KNOWLEDGE (AI + LaTeX) ═══════════ */
+const KB = [
+  { keys:['производная','sin x','x^2','дифференц'], title:'Производная x²·sin x',
+    md:`Функция $$f(x) = x^2 \\sin x$$ — это произведение, поэтому применяем правило Лейбница:$$ (u \\cdot v)' = u'v + uv' $$где $u = x^2$, а $v = \\sin x$.**Решение по шагам:**1. Находим производные частей: $u' = 2x$ и $v' = \\cos x$2. Подставляем в формулу:$$ f'(x) = 2x \\sin x + x^2 \\cos x $$3. Выносим общий множитель $x$:$$ \\boxed{f'(x) = x\\,(2\\sin x + x\\cos x)} $$Первое слагаемое $2x\\sin x$ отвечает за рост параболы, второе $x^2\\cos x$ — за колебания синуса. В нуле $f'(0) = 0$ — касательная горизонтальна.`,
+    sources:[{t:'Правило произведения — Википедия',d:'ru.wikipedia.org'},{t:'Производные элементарных функций',d:'mathprofi.ru'},{t:'Khan Academy · Product rule',d:'khanacademy.org'}],
+    related:['производная x^2 cos x','правило произведения примеры','производная e^x sin x','вторая производная x^2 sin x'],
+    results:[
+      {t:'Производная произведения — формула и примеры решений',u:'https://mathprofi.ru/proizvodnaya_proizvedeniya.html',d:'mathprofi.ru',e:'brave',s:'Подробный разбор правила <b>(uv)′ = u′v + uv′</b> на 12 примерах: от простых многочленов до комбинаций с тригонометрическими функциями вида x²·sin x.',date:'обновлено неделю назад'},
+      {t:'Правило дифференцирования произведения — Википедия',u:'https://ru.wikipedia.org/wiki/Правило_Лейбница',d:'ru.wikipedia.org',e:'chrome',s:'Правило Лейбница в общем виде: <b>(uv)⁽ⁿ⁾ = Σ C(n,k)·u⁽ᵏ⁾v⁽ⁿ⁻ᵏ⁾</b>. Доказательство через определение производной и связь с биномом Ньютона.',date:'2 дня назад'},
+      {t:'Калькулятор производных с пошаговым решением — WolframAlpha',u:'https://wolframalpha.com/derivative',d:'wolframalpha.com',e:'bing',s:'Введите <b>x^2 sin(x)</b> и получите пошаговое решение, график функции и касательные в любой точке. Поддержка LaTeX-вывода.',date:''},
+      {t:'Производные тригонометрических функций: шпаргалка',u:'https://youclever.org/sin-cos-derivative',d:'youclever.org',e:'yandex',s:'Почему <b>(sin x)′ = cos x</b>, а (cos x)′ = −sin x. Геометрический смысл на единичной окружности + 20 задач для тренировки.',date:'3 недели назад'},
+      {t:'Видео: правило произведения за 8 минут — Khan Academy',u:'https://khanacademy.org/product-rule',d:'khanacademy.org',e:'brave',s:'Наглядное объяснение через площадь прямоугольника со сторонами u и v. Русские субтитры, интерактивные тренажёры.',date:'1 месяц назад'},
+      {t:'Сборник задач Демидовича: № 412–440 — производные',u:'https://math.stu/demidovich',d:'math.stu',e:'chrome',s:'Классические задачи на дифференцирование произведений и сложных функций с ответами. Уровни от базового до олимпиадного.',date:''}
+    ]
+  },
+  { keys:['интеграл','e^x','cos x','первообразн'], title:'Интеграл eˣ·cos x',
+    md:`Неопределённый интеграл $$I = \\int e^x \\cos x \\, dx$$ берётся **двукратным интегрированием по частям**.Формула: $$\\int u \\, dv = uv - \\int v \\, du$$**Ход решения:**1. Пусть $u = \\cos x$, $dv = e^x dx$. Тогда $du = -\\sin x\\,dx$, $v = e^x$:$$ I = e^x \\cos x + \\int e^x \\sin x \\, dx $$2. Обозначим $J = \\int e^x \\sin x \\, dx$ и применим части ещё раз ($u = \\sin x$):$$ J = e^x \\sin x - I $$3. Подставляем и получаем уравнение относительно $I$:$$ I = e^x \\cos x + e^x \\sin x - I $$$$ \\boxed{I = \\frac{e^x}{2}\\,(\\sin x + \\cos x) + C} $$Проверка: продифференцируйте ответ — получите $e^x\\cos x$. Приём называется «возвратный интеграл» — $I$ появляется с обеих сторон.`,
+    sources:[{t:'Интегрирование по частям — Википедия',d:'ru.wikipedia.org'},{t:'Возвратные интегралы · разбор',d:'mathprofi.ru'},{t:'Integral Calculator',d:'integral-calculator.com'}],
+    related:['интеграл e^x sin x','интегрирование по частям примеры','интеграл x e^x','определенный интеграл e^x cos x от 0 до pi'],
+    results:[
+      {t:'Интегрирование по частям — теория и 15 примеров',u:'https://mathprofi.ru/integrirovanie_po_chastyam.html',d:'mathprofi.ru',e:'brave',s:'Когда выбирать <b>u</b>, а когда <b>dv</b>: мнемоническое правило LIATE. Отдельный раздел про циклические интегралы вида ∫eˣ·cos x.',date:'5 дней назад'},
+      {t:'Integral Calculator — решение с шагами онлайн',u:'https://integral-calculator.com',d:'integral-calculator.com',e:'bing',s:'Вставьте <b>e^x*cos(x)</b> — калькулятор покажет каждое применение формулы по частям, графики и проверку дифференцированием.',date:''},
+      {t:'Возвратные (циклические) интегралы — YouClever',u:'https://youclever.org/cyclic-integrals',d:'youclever.org',e:'yandex',s:'Почему интеграл «возвращается» и как решать уравнение относительно I. 8 типовых задач из вузовских контрольных.',date:'2 недели назад'},
+      {t:'Таблица неопределённых интегралов — полный справочник',u:'https://math.semestr.ru/table',d:'math.semestr.ru',e:'chrome',s:'Более 200 формул: от табличных до сводящихся к ним. PDF-шпаргалка для экзамена по матанализу.',date:''}
+    ]
+  },
+  { keys:['пифагор','a^2','гипотенуз','катет'], title:'Теорема Пифагора',
+    md:`Для прямоугольного треугольника с катетами $a$, $b$ и гипотенузой $c$:$$ a^2 + b^2 = c^2 $$**Элегантное доказательство через площадь.** Построим квадрат со стороной $(a+b)$.Его площадь напрямую:$$ S = (a+b)^2 = a^2 + 2ab + b^2 $$Та же площадь — как 4 треугольника плюс внутренний квадрат:$$ S = 4\\cdot\\frac{ab}{2} + c^2 = 2ab + c^2 $$Приравниваем:$$ a^2 + 2ab + b^2 = 2ab + c^2 \\;\\Longrightarrow\\; \\boxed{a^2 + b^2 = c^2} $$Это частный случай теоремы косинусов $c^2 = a^2+b^2-2ab\\cos\\gamma$ при $\\gamma = 90^\\circ$. Известно более 370 различных доказательств — рекорд в математике.`,
+    sources:[{t:'Теорема Пифагора — Википедия',d:'ru.wikipedia.org'},{t:'370 доказательств теоремы',d:'cut-the-knot.org'},{t:'Евклид · Начала, книга I',d:'aleph0.clarku.edu'}],
+    related:['теорема пифагора обратная','пифагоровы тройки список','теорема косинусов','доказательство Евклида пифагор'],
+    results:[
+      {t:'Теорема Пифагора — Википедия',u:'https://ru.wikipedia.org/wiki/Теорема_Пифагора',d:'ru.wikipedia.org',e:'chrome',s:'История, более 10 классических доказательств, обобщения на n-мерные пространства и <b>пифагоровы тройки</b>: (3,4,5), (5,12,13)…',date:'день назад'},
+      {t:'118 доказательств теоремы Пифагора в картинках',u:'https://cut-the-knot.org/pythagoras',d:'cut-the-knot.org',e:'brave',s:'Интерактивная коллекция: доказательство Эйнштейна в 12 лет, президента Гарфилда, оригами и разрезания.',date:''},
+      {t:'Пифагоровы тройки: формула Евклида и генерация',u:'https://habr.com/pythagorean',d:'habr.com',e:'yandex',s:'Как получить все примитивные тройки: <b>a = m²−n², b = 2mn, c = m²+n²</b>. Код на Python + применение в криптографии.',date:'месяц назад'},
+      {t:'Задачи на теорему Пифагора — 8 класс с ответами',u:'https://resh.edu.ru/pythagor',d:'resh.edu.ru',e:'bing',s:'25 задач по возрастанию сложности: от нахождения гипотенузы до стереометрии и диагоналей в кубе.',date:''}
+    ]
+  },
+  { keys:['шредингер','шрёдингер','волновая функция','квантов'], title:'Уравнение Шрёдингера',
+    md:`Стационарное уравнение Шрёдингера — главный закон квантовой механики:$$ -\\frac{\\hbar^2}{2m}\\nabla^2\\psi(\\mathbf{r}) + V(\\mathbf{r})\\psi(\\mathbf{r}) = E\\,\\psi(\\mathbf{r}) $$где $\\psi$ — волновая функция ($|\\psi|^2$ — плотность вероятности найти частицу), $\\hbar = 1.055 \\times 10^{-34}$ Дж·с, $V$ — потенциальная энергия.**Частица в яме** шириной $L$ ($V = 0$ внутри, $V = \\infty$ снаружи):$$ \\psi_n(x) = \\sqrt{\\frac{2}{L}}\\,\\sin\\left(\\frac{n\\pi x}{L}\\right), \\qquad E_n = \\frac{n^2\\pi^2\\hbar^2}{2mL^2} $$Энергия квантуется: $n = 1, 2, 3, \\dots$ Уровень $E_1$ — энергия нулевых колебаний, прямое следствие принципа неопределённости:$$ \\Delta x \\cdot \\Delta p \\ge \\frac{\\hbar}{2} $$В 1926 году Шрёдингер вывел уравнение за несколько недель — оно сразу объяснило спектр водорода с точностью до 5 знаков.`,
+    sources:[{t:'Уравнение Шрёдингера — Википедия',d:'ru.wikipedia.org'},{t:'Feynman Lectures · Vol III',d:'feynmanlectures.caltech.edu'},{t:'Квантовая механика · МФТИ',d:'mipt.ru'}],
+    related:['частица в потенциальной яме','принцип неопределенности гейзенберга','волновая функция физический смысл','кот шредингера объяснение'],
+    results:[
+      {t:'Уравнение Шрёдингера — Википедия',u:'https://ru.wikipedia.org/wiki/Уравнение_Шрёдингера',d:'ru.wikipedia.org',e:'chrome',s:'Временное и стационарное уравнения, операторы, решения для водорода и осциллятора. Строгий вывод и <b>интерпретации</b>.',date:'3 дня назад'},
+      {t:'Фейнмановские лекции, том III: квантовое поведение',u:'https://feynmanlectures.caltech.edu/III_01.html',d:'feynmanlectures.caltech.edu',e:'brave',s:'Легендарное изложение: двухщелевой эксперимент, амплитуды вероятности, связь с принципом наименьшего действия.',date:''},
+      {t:'Курс квантовой механики МФТИ — видеолекции',u:'https://mipt.ru/quantum',d:'mipt.ru',e:'yandex',s:'28 лекций: от фотоэффекта до теории возмущений. Задачники, семинары и разбор уравнения Шрёдингера для атома водорода.',date:'2 месяца назад'},
+      {t:'Что такое волновая функция? — Veritasium (перевод)',u:'https://youtube.com/veritasium-psi',d:'youtube.com',e:'bing',s:'15 минут наглядной анимации: почему электрон — не шарик, а облако амплитуд. 12 млн просмотров.',date:'год назад'}
+    ]
+  },
+  { keys:['запутанност','белл','кубит','нелокальност'], title:'Квантовая запутанность',
+    md:`Запутанная пара Белла двух кубитов:$$ |\\Phi^+\\rangle = \\frac{|00\\rangle + |11\\rangle}{\\sqrt{2}} $$Измерение одного кубита **мгновенно** определяет состояние другого — на любом расстоянии. Но это не передача сигнала: результат случаен.Граница классических корреляций — неравенство Белла $|S| \\le 2$. Квантовая механика предсказывает нарушение:$$ |S| = |E(a,b) - E(a,b') + E(a',b) + E(a',b')| \\le 2\\sqrt{2} $$Эксперименты Аспе (1982) и все последующие дали $|S| \\approx 2.7$ — природа действительно **нелокальна**. Нобелевская премия 2022 года — Аспе, Клаузеру и Цайлингеру.Запутанность — ресурс квантовой телепортации и квантового интернета: состояние $\\alpha|0\\rangle + \\beta|1\\rangle$ передаётся с помощью 2 классических бит и одной EPR-пары.`,
+    sources:[{t:'Квантовая запутанность — Википедия',d:'ru.wikipedia.org'},{t:'Nobel Prize 2022 · summary',d:'nobelprize.org'},{t:'Quantum Country · essay',d:'quantum.country'}],
+    related:['неравенство белла простыми словами','нобелевская премия 2022 физика','квантовая телепортация как работает','EPR парадокс объяснение'],
+    results:[
+      {t:'Квантовая запутанность — Википедия',u:'https://ru.wikipedia.org/wiki/Квантовая_запутанность',d:'ru.wikipedia.org',e:'chrome',s:'EPR-парадокс, состояния Белла, меры запутанности и <b>экспериментальные проверки</b> нелокальности с 1972 по 2024 год.',date:'неделю назад'},
+      {t:'Нобелевская премия по физике 2022 — официальное изложение',u:'https://nobelprize.org/physics-2022',d:'nobelprize.org',e:'brave',s:'За эксперименты с запутанными фотонами. Научно-популярный обзор на русском: что именно измерили Аспе, Клаузер и Цайлингер.',date:''},
+      {t:'Квантовая телепортация: протокол BBCJPW по шагам',u:'https://habr.com/teleportation',d:'habr.com',e:'yandex',s:'Как передать кубит, не перемещая частицу: схема с вентилями Адамара и CNOT + симуляция на Qiskit за 20 строк.',date:'3 недели назад'}
+    ]
+  },
+  { keys:['фотосинтез','хлорофилл','кальвин'], title:'Фотосинтез',
+    md:`Суммарное уравнение фотосинтеза:$$ 6\\,\\mathrm{CO_2} + 6\\,\\mathrm{H_2O} \\xrightarrow{h\\nu} \\mathrm{C_6H_{12}O_6} + 6\\,\\mathrm{O_2} $$**Две фазы:**1. **Световая** (тилакоиды): фотолиз воды$$ 2\\,\\mathrm{H_2O} \\to 4\\,[H] + \\mathrm{O_2} + 4e^- $$синтез АТФ и НАДФ·Н за счёт протонного градиента $\\Delta pH$.2. **Тёмная** (цикл Кальвина, строма): фиксация $\\mathrm{CO_2}$ ферментом Рубиско:$$ \\mathrm{CO_2} + \\mathrm{RuBP} \\to 2\\,\\mathrm{3\\text{-}ФГК} \\;\\to\\; \\text{глюкоза} $$КПД всего 3–6%: большая часть света рассеивается как тепло. Именно поэтому листья зелёные — хлорофилл отражает «лишний» зелёный диапазон.`,
+    sources:[{t:'Фотосинтез — Википедия',d:'ru.wikipedia.org'},{t:'Цикл Кальвина · Khan Academy',d:'khanacademy.org'},{t:'Nature Scitable · Photosynthesis',d:'nature.com'}],
+    related:['световая фаза фотосинтеза','цикл кальвина схема','хлорофилл a и b отличия','кпд фотосинтеза почему низкий'],
+    results:[
+      {t:'Фотосинтез — Википедия',u:'https://ru.wikipedia.org/wiki/Фотосинтез',d:'ru.wikipedia.org',e:'chrome',s:'Фотосистемы I и II, Z-схема переноса электронов, C3/C4/CAM-типы фотосинтеза и <b>эволюция</b> кислородного фотосинтеза.',date:'4 дня назад'},
+      {t:'Интерактивная схема цикла Кальвина — Khan Academy',u:'https://khanacademy.org/calvin-cycle',d:'khanacademy.org',e:'brave',s:'Пошаговая анимация: карбоксилирование, восстановление, регенерация RuBP. Тесты после каждого этапа.',date:''},
+      {t:'Искусственный фотосинтез: рекорд КПД 19% — Nature 2024',u:'https://nature.com/artificial-leaf',d:'nature.com',e:'bing',s:'Как перовскитные «листья» превзошли природу втрое и что это значит для водородной энергетики.',date:'2 месяца назад'}
+    ]
+  }
+];
+
+const SUGGESTIONS = [
+  'производная x^2 sin x — как решить?','интеграл e^x cos x','теорема Пифагора доказательство',
+  'уравнение Шрёдингера простыми словами','что такое квантовая запутанность','фотосинтез суммарное уравнение',
+  'неравенство Белла простыми словами','частица в потенциальной яме','правило Лопиталя примеры','преобразование Фурье объяснение'
+];
+let history = [];
+
+/* ═══════════ KNOWLEDGE MATCH ═══════════ */
+function findKB(q){
+  const l = q.toLowerCase();
+  for(const e of KB){
+    if(e.keys.some(k => l.includes(k.toLowerCase()))) return e;
+  }
+  return null;
+}
+
+function genericAnswer(q){
+  const mathLike = /производн|интеграл|уравнен|формул|sin|cos|lim|dx|dy|функци|реши|найди|докаж|теорем|матриц|вектор|предел/i.test(q);
+  let body;
+  if(mathLike){
+    body = `Разберём запрос **«${esc(q)}»**.Общая схема решения таких задач:1. **Запишите условие строго** — введите обозначения и область определения2. **Выберите метод** — подстановку, интегрирование по частям или известный шаблон:$$ \\int u \\, dv = uv - \\int v \\, du \\qquad\\text{и}\\qquad (f \\circ g)' = f'(g)\\cdot g' $$3. **Проверьте ответ** подстановкой или дифференцированиемУточните условие (например, пределы интегрирования или точку), и я распишу решение полностью — с каждым шагом в LaTeX.`;
+  } else {
+    body = `Краткий ответ по запросу **«${esc(q)}»**.**Суть:** по этой теме есть устоявшийся консенсус в авторитетных источниках — ниже я собрал главное без воды.1. **Определение** — точная формулировка и контекст, где понятие используется2. **Ключевые факты** — 2–3 пункта, которые покрывают ~80% вопросов3. **Где углубиться** — ссылки на проверенные источники под ответомНапишите «объясни проще» или «покажи пример» — адаптирую ответ. Если в теме есть формулы, оформлю их в LaTeX, как обычно: $E = mc^2$.`;
+  }
+  return body;
+}
+
+function genericResults(q){
+  const qe = esc(q);
+  const domains = [
+    ['ru.wikipedia.org','Википедия — свободная энциклопедия'],
+    ['habr.com','Хабр — разбор и обсуждение'],
+    ['khanacademy.org','Khan Academy — курс и практика'],
+    ['youtube.com','Видеоразбор на YouTube'],
+    ['cyberleninka.ru','Научная статья · КиберЛенинка'],
+    ['skillbox.ru','Гайд для начинающих'],
+    ['dzen.ru','Подборка материалов'],
+    ['books.google.ru','Книги по теме']
+  ];
+  return domains.map((d,i) => ({
+    t:`${q} — ${['полный разбор с примерами','объяснение простыми словами','теория, практика и тесты','лучшее видеообъяснение','научный обзор 2024','пошаговый гайд с нуля','все материалы в одном месте','главы из учебников'][i]}`,
+    u:'https://'+d[0]+'/search?q='+encodeURIComponent(q),
+    d:d[0], e:engineFor(d[0]),
+    s:`Всё о запросе <b>${qe}</b>: ${['определения, формулы и 15+ примеров с решениями','наглядные аналогии без сложных терминов — поймёт даже школьник','структурированный курс: от базы до продвинутого уровня','15 минут анимации, 2 млн просмотров, русские субтитры','рецензируемая публикация: постановка, метод, выводы','разбираем с нуля за 30 минут: практика в каждой главе','свежая подборка статей, видео и обсуждений','фрагменты из 5 авторитетных учебников с оглавлением'][i]}.`,
+    date:['2 дня назад','неделю назад','','3 недели назад','месяц назад','','5 дней назад',''][i]
+  }));
+}
+
+function genericRelated(q){
+  const short = q.replace(/[?—–-].*$/,'').trim().split(' ').slice(0,4).join(' ');
+  return [`${short} простыми словами`,`${short} примеры`,`${short} формулы`,`${short} задачи с решением`];
+}
+
+/* ═══════════ SEARCH CORE ═══════════ */
+let searchSeq = 0;
+function performSearch(rawQ, opts={}){
+  const q = (rawQ||'').trim() || 'производная x^2 sin x — как решить?';
+  state.query = q;
+  input.value = q;
+  $('clearBtn').style.display = q ? 'flex' : 'none';
+  hideSuggest();
+  const mySeq = ++searchSeq;
+  $('searchBtnLabel').textContent = 'Ищу…';
+  $('searchBtnSpin').classList.remove('hidden');
+  $('statsText').textContent = 'Поиск…';
+  renderResultsSkeleton();
+  const kb = findKB(q);
+  const start = performance.now();
+  setTimeout(() => {
+    if(mySeq !== searchSeq) return;
+    const dt = ((performance.now()-start)/1000+0.31).toFixed(2).replace('.',',');
+    const count = (800000+Math.floor(Math.random()*2400000)).toLocaleString('ru-RU');
+    $('statsText').textContent = `Результатов: ~ ${count} · ${dt} сек`;
+    $('resultsCount').textContent = `Показано 1–${kb?kb.results.length:8} · период: всё время`;
+    $('searchBtnLabel').textContent = 'Найти';
+    $('searchBtnSpin').classList.add('hidden');
+    updateGrid();
+    if(state.ai && (state.tab==='all'||state.tab==='science')) renderAI(q, kb);
+    renderTabContent(q, kb);
+    renderRelated(kb ? kb.related : genericRelated(q));
+    if(!opts.silent && !history.includes(q)){
+      history.unshift(q);
+      history = history.slice(0,6);
+    }
+  }, opts.fast ? 350 : 750);
+}
+
+/* Показ/скрытие правой ИИ-панели + перестроение сетки */
+function updateGrid(){
+  const show = state.ai && (state.tab==='all' || state.tab==='science');
+  $('aiSection').style.display = show ? '' : 'none';
+  if(!show && state.streaming) finishStream(state.fullMarkdown);
+}
+
+function renderResultsSkeleton(){
+  const list = $('resultsList');
+  list.classList.remove('hidden');
+  $('imageGrid').classList.add('hidden');
+  $('videoGrid').classList.add('hidden');
+  $('altList').classList.add('hidden');
+  list.innerHTML = '';
+  for(let i=0;i<4;i++){
+    const d = document.createElement('div');
+    d.className = 'py-5 border-b border-neutral-100';
+    d.innerHTML = `
+      <div class="flex items-center gap-2.5 mb-2.5">
+        <div class="skeleton w-6 h-6 !rounded-[7px]"></div>
+        <div class="skeleton h-2.5 w-28"></div>
+        <div class="ml-auto skeleton h-5 w-16 !rounded-full"></div>
+      </div>
+      <div class="skeleton h-5 w-3/4 mb-2"></div>
+      <div class="skeleton h-3 w-full mb-1.5"></div>
+      <div class="skeleton h-3 w-5/6"></div>`;
+    list.appendChild(d);
+  }
+}
+
+/* ═══════════ AI RENDER + STREAM ═══════════ */
+const thinkPhrases = ['Думаю…','Читаю источники…','Строю формулы LaTeX…','Проверяю выкладки…','Оформляю ответ…'];
+let thinkTimer = null;
+
+function renderAI(q, kb){
+  if(!state.ai) return;
+  stopStream();
+  $('aiContent').classList.add('hidden');
+  $('aiContent').innerHTML = '';
+  $('aiFooter').classList.add('hidden');
+  $('aiFooter').classList.remove('flex');
+  $('aiSources').classList.add('hidden');
+  $('aiLatexSrc').classList.add('hidden');
+  $('latexSrcBtn').classList.remove('bg-neutral-900','text-white');
+  
+  const th = $('aiThinking');
+  th.style.display = '';
+  th.classList.remove('hidden');
+  $('thinkSteps').innerHTML = '';
+  $('stopBtn').classList.add('hidden');
+  $('aiMeta').textContent = 'Отвечаю с формулами · ' + (kb ? kb.title : ('по запросу «'+q.slice(0,40)+'»'));
+  
+  $('aiCard').classList.remove('fade-up');
+  void $('aiCard').offsetWidth;
+  $('aiCard').classList.add('fade-up');
+  
+  let pi = 0;
+  $('thinkText').textContent = thinkPhrases[0];
+  clearInterval(thinkTimer);
+  const steps = ['Найдено 3 релевантных источника','Извлечены ключевые формулы','Собран черновик ответа'];
+  thinkTimer = setInterval(() => {
+    pi++;
+    if(pi < thinkPhrases.length) $('thinkText').textContent = thinkPhrases[pi];
+    if(pi <= steps.length){
+      const s = document.createElement('div');
+      s.className = 'flex items-center gap-2 text-[12.5px] text-neutral-500 fade-up';
+      s.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>' + steps[pi-1];
+      $('thinkSteps').appendChild(s);
+    }
+  }, 480);
+  
+  const md = kb ? kb.md : genericAnswer(q);
+  state.fullMarkdown = md;
+  $('latexSrcPre').textContent = md;
+  
+  setTimeout(() => {
+    clearInterval(thinkTimer);
+    if(!state.streaming){
+      th.style.display = 'none';
+      startStream(md);
+    }
+  }, 1500);
+  
+  const srcs = kb ? kb.sources : [{t:'Википедия — обзор темы',d:'ru.wikipedia.org'},{t:'Хабр — разбор',d:'habr.com'},{t:'Khan Academy — курс',d:'khanacademy.org'}];
+  $('srcList').innerHTML = srcs.map(s => `
+    <a href="#" onclick="return false" class="group flex items-center gap-2.5 border border-neutral-200 bg-white rounded-xl px-3 py-2.5 hover:border-neutral-900 hover:shadow-sm transition">
+      ${faviconHTML(s.d, true)}
+      <span class="min-w-0 flex-1">
+        <span class="block text-[12.5px] font-medium leading-snug truncate group-hover:underline underline-offset-2">${esc(s.t)}</span>
+        <span class="block text-[11.5px] text-neutral-400 mt-0.5 truncate">${esc(s.d)}</span>
+      </span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-neutral-300 group-hover:text-neutral-900 group-hover:translate-x-0.5 transition shrink-0"><path d="M7 17 17 7M8 7h9v9"/></svg>
+    </a>`).join('');
+  const st = $('srcToggleBtn');
+  if(st) st.textContent = `Источники · ${srcs.length}`;
+}
+
+function startStream(md){
+  const box = $('aiContent');
+  box.classList.remove('hidden');
+  const words = md.split(/(\s+)/);
+  let i = 0;
+  state.streaming = true;
+  $('stopBtn').classList.remove('hidden');
+  clearInterval(state.timer);
+  state.timer = setInterval(() => {
+    i += 5;
+    let partial = words.slice(0, i).join('');
+    const opens = (partial.match(/\$\$/g)||[]).length;
+    if(opens % 2 === 1) partial += '\n$$';
+    try{
+      box.innerHTML = marked.parse(partial) + '<span class="stream-cursor"></span>';
+      if(state.tex){ renderMathInElement(box, mathOpts); enhanceEquations(box); }
+    }catch(e){}
+    if(i >= words.length) finishStream(md);
+  }, 30);
+}
+
+function finishStream(md){
+  clearInterval(state.timer);
+  clearInterval(thinkTimer);
+  state.streaming = false;
+  const s = $('stopBtn');
+  if(s) s.classList.add('hidden');
+  const box = $('aiContent');
+  try{
+    box.innerHTML = marked.parse(md);
+    if(state.tex){ renderMathInElement(box, mathOpts); enhanceEquations(box); }
+  }catch(e){ box.textContent = md; }
+  const f = $('aiFooter');
+  f.classList.remove('hidden');
+  f.classList.add('flex');
+  f.classList.add('fade-up');
+  if(state.src) $('aiSources').classList.remove('hidden');
+  $('likeBtn').classList.remove('!text-emerald-600','bg-emerald-50');
+  $('dislikeBtn').classList.remove('!text-red-500','bg-red-50');
+}
+
+function stopStream(){
+  clearInterval(state.timer);
+  clearInterval(thinkTimer);
+  state.streaming = false;
+  const s = $('stopBtn');
+  if(s) s.classList.add('hidden');
+}
+
+function enhanceEquations(box){
+  const displays = box.querySelectorAll('.katex-display');
+  displays.forEach((el, idx) => {
+    if(el.parentElement.classList.contains('eq-wrap')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'eq-wrap';
+    el.parentNode.insertBefore(wrap, el);
+    wrap.appendChild(el);
+    const btn = document.createElement('button');
+    btn.className = 'eq-copy';
+    btn.textContent = '⧉ копировать';
+    btn.onclick = e => { e.stopPropagation(); copyText(el.innerText, 'Формула скопирована'); };
+    const num = document.createElement('span');
+    num.className = 'eq-num';
+    num.textContent = '(' + (idx+1) + ')';
+    wrap.appendChild(btn);
+    wrap.appendChild(num);
+  });
+}
+
+/* ═══════════ RESULTS (favicon + engine badge) ═══════════ */
+function resultHTML(r, i){
+  return `
+  <article class="result-item group py-5 border-b border-neutral-100 last:border-0 opacity-0 translate-y-2 transition-all duration-500" style="transition-delay:${i*70}ms">
+    <div class="flex items-center gap-2 text-[12.5px] text-neutral-400 min-w-0">
+      ${faviconHTML(r.d)}
+      <span class="truncate">${esc(r.d)}</span>
+      ${r.date ? `<span class="text-neutral-300 shrink-0">·</span><span class="shrink-0">${esc(r.date)}</span>` : ''}
+      <button class="ml-auto opacity-0 group-hover:opacity-100 transition w-7 h-7 rounded-full hover:bg-neutral-200/70 flex items-center justify-center text-neutral-400 hover:text-neutral-900 shrink-0" onclick="copyText('${r.u}','Ссылка скопирована')" title="Копировать ссылку">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+      </button>
+      ${engineBadge(r.e || engineFor(r.d))}
+    </div>
+    <a href="${r.u}" target="_blank" rel="noopener" class="block mt-1.5 group/t">
+      <h3 class="text-[18px] leading-snug font-medium text-neutral-900 group-hover/t:underline underline-offset-[3px] decoration-[1.5px]">${r.t}</h3>
+    </a>
+    <p class="text-[13.5px] text-neutral-600 leading-relaxed mt-1.5">${r.s}</p>
+  </article>`;
+}
+
+function renderTabContent(q, kb){
+  const R = $('resultsList'), IG = $('imageGrid'), VG = $('videoGrid'), AL = $('altList');
+  [R,IG,VG,AL].forEach(e => e.classList.add('hidden'));
+  R.classList.remove('hidden');
+  const results = kb ? kb.results : genericResults(q);
+  
+  if(state.tab==='all' || state.tab==='science'){
+    R.innerHTML = results.map(resultHTML).join('');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      R.querySelectorAll('article').forEach(a => a.classList.remove('opacity-0','translate-y-2'));
+    }));
+  } else if(state.tab==='images'){
+    R.classList.add('hidden'); IG.classList.remove('hidden');
+    const seed = q.replace(/\W+/g,'').slice(0,10) || 'math';
+    IG.innerHTML = Array.from({length:9},(_,i) => `
+      <a href="#" onclick="return false" class="group relative rounded-2xl overflow-hidden border border-neutral-200 bg-neutral-100 aspect-[4/3] fade-up" style="animation-delay:${i*60}ms">
+        <img loading="lazy" src="https://picsum.photos/seed/${seed}${i}/480/360" alt="" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+        <span class="absolute bottom-2 left-2 right-2 text-[11px] bg-white/90 backdrop-blur rounded-lg px-2 py-1 truncate opacity-0 group-hover:opacity-100 transition">${esc(q)} · ${i+1}</span>
+      </a>`).join('');
+  } else if(state.tab==='videos'){
+    R.classList.add('hidden'); VG.classList.remove('hidden');
+    const seed = q.replace(/\W+/g,'').slice(0,8) || 'video';
+    const durs = ['8:24','12:07','15:42','6:31','21:15','10:02'];
+    VG.innerHTML = durs.map((d,i) => `
+      <a href="#" onclick="return false" class="group fade-up" style="animation-delay:${i*70}ms">
+        <div class="relative rounded-2xl overflow-hidden border border-neutral-200 aspect-video bg-neutral-100">
+          <img loading="lazy" src="https://picsum.photos/seed/${seed}v${i}/560/315" alt="" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+          <span class="absolute inset-0 flex items-center justify-center"><span class="w-12 h-12 rounded-full bg-white/95 flex items-center justify-center shadow-lg group-hover:scale-110 transition"><svg width="16" height="16" viewBox="0 0 24 24" fill="black"><path d="M8 5v14l11-7z"/></svg></span></span>
+          <span class="absolute bottom-2 right-2 text-[11px] font-mono bg-black/80 text-white rounded-md px-1.5 py-0.5">${d}</span>
+          <span class="absolute top-2 right-2">${engineBadge(['brave','chrome','bing','yandex'][i%4])}</span>
+        </div>
+        <p class="text-[14px] font-medium mt-2 leading-snug group-hover:underline underline-offset-2">${esc(q)} — видеоразбор №${i+1}</p>
+        <p class="text-[12px] text-neutral-400 mt-0.5">YouTube · ${120-i*17} тыс. просмотров · ${i+2} нед. назад</p>
+      </a>`).join('');
+  } else if(state.tab==='news'){
+    R.classList.add('hidden'); AL.classList.remove('hidden');
+    const news = [
+      {t:`Учёные упростили объяснение: ${q}`, s:'Новый научный обзор делает тему доступной широкой аудитории — с инфографикой и примерами из жизни.', d:'nplus1.ru', time:'2 часа назад'},
+      {t:`${q}: что изменилось в 2026 году`, s:'Обновлённые данные, свежие эксперименты и комментарии экспертов ведущих университетов.', d:'tass.ru', time:'5 часов назад'},
+      {t:`Разбор недели: ${q}`, s:'Редакция собрала главные вопросы читателей и попросила ответить трёх специалистов.', d:'habr.com', time:'вчера'},
+      {t:`Курс по теме «${q}» стал бесплатным`, s:'Платформа открыла доступ к лекциям и тренажёрам до конца месяца.', d:'stepik.org', time:'2 дня назад'}
+    ];
+    AL.innerHTML = news.map((n,i) => `
+      <article class="result-item py-5 fade-up" style="animation-delay:${i*70}ms">
+        <div class="flex items-center gap-2 text-[12px] text-neutral-400">
+          ${faviconHTML(n.d, true)}
+          <span class="font-medium text-neutral-600">${esc(n.d)}</span>
+          <span>${n.time}</span>
+          <span class="ml-auto">${engineBadge(engineFor(n.d))}</span>
+        </div>
+        <h3 class="text-[17px] font-medium mt-1.5 hover:underline underline-offset-[3px] cursor-pointer">${esc(n.t)}</h3>
+        <p class="text-[13.5px] text-neutral-600 mt-1">${esc(n.s)}</p>
+      </article>`).join('');
+  }
+}
+
+function renderRelated(items){
+  $('relatedGrid').innerHTML = items.map(r => `
+    <button onclick="quickSearch(this)" data-q="${esc(r)}" class="flex items-center gap-3 border border-neutral-200 rounded-2xl px-4 py-3.5 text-left text-[13.5px] font-medium hover:border-neutral-900 hover:shadow-sm transition group bg-white">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-neutral-400 group-hover:text-black transition shrink-0"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <span class="truncate">${esc(r)}</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="ml-auto text-neutral-300 group-hover:text-black group-hover:translate-x-0.5 transition shrink-0"><path d="M7 17 17 7M8 7h9v9"/></svg>
+    </button>`).join('');
+}
+
+function quickSearch(btn){
+  performSearch(btn.dataset.q);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ═══════════ SUGGEST ═══════════ */
+let selIdx = -1;
+function showSuggest(){
+  const v = input.value.trim().toLowerCase();
+  let items = [...history, ...SUGGESTIONS.filter(s => !history.includes(s))];
+  if(v) items = items.filter(s => s.toLowerCase().includes(v));
+  items = items.slice(0,7);
+  if(!items.length){ hideSuggest(); return; }
+  selIdx = -1;
+  suggestList.innerHTML = items.map((s,i) => {
+    const hl = v ? esc(s).replace(new RegExp('('+v.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<b>$1</b>') : esc(s);
+    return `<button data-i="${i}" data-q="${esc(s)}" class="sugg-item w-full flex items-center gap-3 px-4 py-2.5 text-left text-[14px]">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-neutral-400 shrink-0"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <span class="truncate">${hl}</span>
+      ${history.includes(s) ? '<span class="ml-auto text-[11px] text-neutral-300 shrink-0">история</span>' : ''}
+    </button>`;
+  }).join('');
+  suggestList.querySelectorAll('button').forEach(b => {
+    b.addEventListener('mousedown', e => { e.preventDefault(); performSearch(b.dataset.q); });
+    b.addEventListener('mousemove', () => { suggestList.querySelectorAll('button').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); selIdx = +b.dataset.i; });
+  });
+  suggestBox.classList.remove('hidden');
+}
+
+function hideSuggest(){ suggestBox.classList.add('hidden'); selIdx = -1; }
+
+input.addEventListener('input', () => { $('clearBtn').style.display = input.value ? 'flex' : 'none'; showSuggest(); });
+input.addEventListener('focus', showSuggest);
+input.addEventListener('blur', () => setTimeout(hideSuggest, 150));
+input.addEventListener('keydown', e => {
+  const items = [...suggestList.querySelectorAll('button')];
+  if(e.key==='ArrowDown' || e.key==='ArrowUp'){
+    e.preventDefault();
+    if(!items.length) return;
+    selIdx = e.key==='ArrowDown' ? (selIdx+1)%items.length : (selIdx-1+items.length)%items.length;
+    items.forEach(x => x.classList.remove('sel'));
+    items[selIdx].classList.add('sel');
+    input.value = items[selIdx].dataset.q;
+  } else if(e.key==='Enter'){ performSearch(input.value); }
+  else if(e.key==='Escape'){ hideSuggest(); input.blur(); }
+});
+
+$('clearBtn').onclick = () => { input.value=''; $('clearBtn').style.display='none'; input.focus(); showSuggest(); };
+$('searchBtn').onclick = () => performSearch(input.value);
+document.addEventListener('keydown', e => {
+  if((e.key==='/' && document.activeElement!==input) || ((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k')){
+    e.preventDefault(); input.focus(); input.select();
+  }
+});
+document.querySelectorAll('.demo-q').forEach(b => b.onclick = () => { performSearch(b.dataset.q); window.scrollTo({top:0, behavior:'smooth'}); });
+
+/* ═══════════ TABS ═══════════ */
+document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  state.tab = b.dataset.tab;
+  updateGrid();
+  if(state.query){
+    renderTabContent(state.query, findKB(state.query));
+    if(state.ai && (state.tab==='all'||state.tab==='science')){
+      if(!$('aiContent').innerHTML.trim() || $('aiThinking').style.display !== 'none'){ renderAI(state.query, findKB(state.query)); }
+    }
+  } else { performSearch('производная x^2 sin x — как решить?'); }
+});
+
+/* ═══════════ AI ACTIONS ═══════════ */
+$('stopBtn').onclick = () => { finishStream(state.fullMarkdown); toast('Генерация остановлена'); };
+$('aiRegenBtn').onclick = () => { renderAI(state.query, findKB(state.query)); toast('Генерирую заново…'); };
+$('aiCopyBtn').onclick = () => copyText($('aiContent').innerText, 'Ответ скопирован');
+$('copyTexBtn').onclick = () => copyText($('latexSrcPre').textContent, 'LaTeX-исходник скопирован');
+$('latexSrcBtn').onclick = function(){
+  const p = $('aiLatexSrc');
+  const open = p.classList.contains('hidden');
+  p.classList.toggle('hidden');
+  this.classList.toggle('bg-neutral-900', open);
+  this.classList.toggle('text-white', open);
+  if(open) $('aiSection').scrollTo({top:$('aiSection').scrollHeight, behavior:'smooth'});
+};
+$('srcToggleBtn').onclick = () => { $('aiSources').classList.toggle('hidden'); };
+$('aiCollapseBtn').onclick = function(){
+  state.collapsed = !state.collapsed;
+  $('aiBody').style.display = state.collapsed ? 'none' : '';
+  $('aiChev').style.transform = state.collapsed ? 'rotate(180deg)' : '';
+};
+$('likeBtn').onclick = function(){
+  this.classList.toggle('!text-emerald-600'); this.classList.toggle('bg-emerald-50');
+  $('dislikeBtn').classList.remove('!text-red-500','bg-red-50');
+  toast('Спасибо за отзыв!');
+};
+$('dislikeBtn').onclick = function(){
+  this.classList.toggle('!text-red-500'); this.classList.toggle('bg-red-50');
+  $('likeBtn').classList.remove('!text-emerald-600','bg-emerald-50');
+  toast('Принято — улучшим ответ');
+};
+$('shareBtn').onclick = () => copyText(location.href.split('#')[0]+'#q='+encodeURIComponent(state.query), 'Ссылка на поиск скопирована');
+document.querySelectorAll('.follow-btn').forEach(b => b.onclick = () => {
+  const extra = b.dataset.follow;
+  toast('Уточняю: «'+extra.slice(0,28)+'…»');
+  const add = `\n\n---\n\n**Уточнение: ${esc(extra)}**\n\nДополняю ответ. Если исходная формула $$f(x) = x^2 \\sin x$$, то для уточнения достаточно зафиксировать контекст: при малых $x$ имеем $\\sin x \\approx x$, откуда $f(x) \\approx x^3$ и $f'(x) \\approx 3x^2$ — что согласуется с точным ответом $f'(x) = 2x\\sin x + x^2\\cos x$ при разложении в ряд Тейлора.`;
+  state.fullMarkdown += add;
+  $('latexSrcPre').textContent = state.fullMarkdown;
+  startStreamAppend(add);
+});
+function startStreamAppend(add){
+  const box = $('aiContent');
+  const words = add.split(/(\s+)/);
+  let i = 0;
+  state.streaming = true;
+  clearInterval(state.timer);
+  state.timer = setInterval(() => {
+    i += 5;
+    let partial = add.split(/(\s+)/).slice(0, i).join('');
+    const opens = (partial.match(/\$\$/g)||[]).length;
+    if(opens % 2 === 1) partial += '\n$$';
+    try{
+      box.innerHTML = marked.parse(state.fullMarkdown.slice(0, state.fullMarkdown.length - add.length + partial.length)) + '<span class="stream-cursor"></span>';
+      if(state.tex){ renderMathInElement(box, mathOpts); enhanceEquations(box); }
+    }catch(e){}
+    if(i >= words.length) finishStream(state.fullMarkdown);
+  }, 28);
+}
+
+/* ═══════════ MINI TOGGLES / DRAWER / THEME ═══════════ */
+function syncMini(){
+  $('aiToggleMiniT').textContent = state.ai ? 'ИИ · вкл' : 'ИИ · выкл';
+  $('texToggleMini').textContent = state.tex ? 'LaTeX · вкл' : 'LaTeX · выкл';
+  $('swAI').classList.toggle('on', state.ai);
+  $('swTex').classList.toggle('on', state.tex);
+  $('swSrc').classList.toggle('on', state.src);
+}
+$('aiToggleMini').onclick = () => { state.ai = !state.ai; syncMini(); if(state.query) performSearch(state.query, {fast:true, silent:true}); };
+$('texToggleMini').onclick = () => {
+  state.tex = !state.tex; syncMini();
+  if(state.fullMarkdown && !state.streaming){
+    const box = $('aiContent'); box.innerHTML = marked.parse(state.fullMarkdown);
+    if(state.tex){ renderMathInElement(box, mathOpts); enhanceEquations(box); }
+    toast(state.tex ? 'LaTeX-рендер включён' : 'Показываю исходные формулы');
+  }
+};
+$('swAI').onclick = () => { state.ai = !state.ai; syncMini(); if(state.query) performSearch(state.query, {fast:true, silent:true}); };
+$('swTex').onclick = $('texToggleMini').onclick;
+$('swSrc').onclick = function(){ state.src = !state.src; syncMini(); $('aiSources').classList.toggle('hidden', !state.src); };
+$('swSafe').onclick = function(){ this.classList.toggle('on'); toast('Безопасный поиск ' + (this.classList.contains('on') ? 'включён' : 'выключен')); };
+function setDark(on){
+  document.documentElement.classList.toggle('dark', on);
+  $('icoMoon').classList.toggle('hidden', on);
+  $('icoSun').classList.toggle('hidden', !on);
+  $('swDark').classList.toggle('on', on);
+}
+$('themeBtn').onclick = () => setDark(!document.documentElement.classList.contains('dark'));
+$('swDark').onclick = () => setDark(!document.documentElement.classList.contains('dark'));
+
+function openDrawer(o){ $('drawer').style.transform = o ? 'translateX(0)' : 'translateX(100%)'; $('drawerBg').classList.toggle('hidden', !o); }
+$('settingsBtn').onclick = () => openDrawer(true);
+$('drawerClose').onclick = $('drawerDone').onclick = () => openDrawer(false);
+$('drawerBg').onclick = () => openDrawer(false);
+document.querySelectorAll('.texlang').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.texlang').forEach(x => { x.classList.remove('border-neutral-900','font-medium'); x.classList.add('border-neutral-200','text-neutral-500'); });
+  b.classList.add('border-neutral-900','font-medium'); b.classList.remove('border-neutral-200','text-neutral-500');
+  toast('Язык формул: ' + b.textContent.trim());
+});
+
+/* Tools */
+$('toolsBtn').onclick = e => { e.stopPropagation(); $('toolsDrop').classList.toggle('hidden'); };
+document.addEventListener('click', () => $('toolsDrop').classList.add('hidden'));
+document.querySelectorAll('.period-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.period-btn').forEach(x => x.classList.remove('bg-neutral-100','font-medium'));
+  b.classList.add('bg-neutral-100','font-medium');
+  $('resultsCount').textContent = 'Показано 1–6 · период: ' + b.textContent.trim().toLowerCase();
+  toast('Период: ' + b.textContent.trim());
+});
+
+/* Pagination */
+document.querySelectorAll('.pg-btn').forEach(b => b.onclick = function(){
+  if(this.textContent.includes('Далее')){ toast('Загружаю следующую страницу…'); window.scrollTo({top:0, behavior:'smooth'}); return; }
+  document.querySelectorAll('.pg-btn').forEach(x => { x.classList.remove('bg-neutral-900','text-white','font-semibold'); x.classList.add('text-neutral-600'); });
+  this.classList.add('bg-neutral-900','text-white','font-semibold'); this.classList.remove('text-neutral-600');
+  renderResultsSkeleton();
+  setTimeout(() => renderTabContent(state.query, findKB(state.query)), 500);
+  window.scrollTo({top:280, behavior:'smooth'});
+});
+
+/* Voice */
+let voiceT = null;
+$('voiceBtn').onclick = () => {
+  $('voiceModal').classList.remove('hidden');
+  const target = 'уравнение Шрёдингера простыми словами';
+  let i = 0;
+  $('voiceText').textContent = '«…»';
+  clearInterval(voiceT);
+  voiceT = setInterval(() => {
+    i += 2; $('voiceText').textContent = '«' + target.slice(0,i) + '»';
+    if(i >= target.length){ clearInterval(voiceT); setTimeout(() => { $('voiceModal').classList.add('hidden'); performSearch(target); }, 600); }
+  }, 60);
+};
+$('voiceCancel').onclick = () => { clearInterval(voiceT); $('voiceModal').classList.add('hidden'); };
+
+function resetHome(e){ e.preventDefault(); input.value = ''; input.focus(); showSuggest(); window.scrollTo({top:0, behavior:'smooth'}); }
+
+/* ═══════════ INIT ═══════════ */
+window.addEventListener('load', () => {
+  syncMini();
+  const hashQ = decodeURIComponent(location.hash.replace('#q=','') || '');
+  performSearch(hashQ || 'производная x^2 sin x — как решить?');
+});
+</script>
+</body>
+</html>
